@@ -1,5 +1,17 @@
 # @ldforge/editor
 
+## 1.6.0
+
+### Minor Changes
+
+- c9a5957: Replace the result download button with a menu to copy or download CSV and Markdown. Markdown exports a readable table with escaped cell values. All four actions use the complete result and follow the existing download control setting.
+- c9a5957: Follow the browser's light or dark preference in the editor and results, with readable SPARQL and JSON syntax colors. Hosts can override the scheme through `--ldforge-color-scheme`. The demo site lets visitors choose System, Light, or Dark and remembers their choice across pages.
+
+### Patch Changes
+
+- c9a5957: Keep the editor visible when browser extensions intercept DOM insertion and reject string arguments in the About control.
+- c9a5957: Use three lines and a chevron for the table button that opens resource details. The chevron points up while the details are open.
+
 ## 1.5.2
 
 ### Patch Changes

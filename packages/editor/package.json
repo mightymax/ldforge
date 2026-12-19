@@ -1,6 +1,6 @@
 {
   "name": "@ldforge/editor",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "LDForge editor: composable SPARQL tooling",
   "keywords": [
     "ldforge",
