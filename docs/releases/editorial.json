@@ -1,42 +1,14 @@
 [
   {
     "changeset": "result-export-menu",
-    "title": "Copy or download query results as CSV or Markdown",
+    "title": "Dark mode, result export and resource details",
     "highlights": [
-      "Open the result export menu to copy or download the complete query result as CSV or Markdown. Markdown exports a table, including when a visualization or JSON view is selected. Related: #17."
-    ],
-    "migration": "No configuration changes are required. The existing `controls.download` option controls the entire result export menu."
-  },
-  {
-    "changeset": "table-resource-chevron",
-    "title": "Clearer resource details control",
-    "highlights": [
-      "The resource details button uses three lines and a chevron to show that details expand beneath the row. The chevron points up while the details are open. Related: #17."
-    ]
-  },
-  {
-    "changeset": "safari-about-startup",
-    "title": "Keep the editor and examples working in Safari",
-    "highlights": [
-      "The editor initializes and demo examples load when browser extensions intercept DOM insertion and reject string arguments."
-    ]
-  },
-  {
-    "changeset": "system-dark-theme",
-    "title": "Dark mode for the editor and demo",
-    "highlights": [
+      "Open the result export menu to copy or download the complete query result as CSV or Markdown. Markdown exports a table, including when a visualization or JSON view is selected. Related: #17.",
+      "The resource details button uses three lines and a chevron to show that details expand beneath the row. The chevron points up while the details are open. Related: #17.",
+      "The editor initializes and demo examples load when browser extensions intercept DOM insertion and reject string arguments.",
       "LDForge follows the browser’s color preference in the editor and results. The demo’s theme button cycles through System, Dark and Light across its pages and remembers your selection. Related: #17."
     ],
-    "migration": "No configuration changes are required. Set `--ldforge-color-scheme: light` or `--ldforge-color-scheme: dark` on your host to override the browser’s preference. For a separate results host, apply the setting to both hosts or their shared ancestor."
-  },
-  {
-    "changeset": "sparql-auto-indentation",
-    "title": "Context-aware indentation and editing shortcuts",
-    "highlights": [
-      "Automatically indent nested SPARQL blocks while typing, including incomplete queries, and align closing delimiters using the local syntax tree. Resolves #16.",
-      "Use Tab and Shift+Tab to indent lines or selections, and Cmd+/ on macOS or Ctrl+/ on Windows/Linux to toggle SPARQL # comments across selected lines. The keyboard help lists the new bindings and how to move focus out of the editor."
-    ],
-    "migration": "No configuration changes are required. Enter now indents automatically, and Tab indents the current line or selection. Press Escape followed by Tab to move focus out of the query editor; dismiss completion first if it is open. Hosts can customize indentation using CodeMirror’s indentUnit extension. The standalone Yasgui bundle includes the updated editor."
+    "migration": "No configuration changes are required. The existing `controls.download` option controls the entire result export menu. To override the browser’s color preference in an embed, set `--ldforge-color-scheme: light` or `--ldforge-color-scheme: dark` on your host. For a separate results host, apply the setting to both hosts or their shared ancestor."
   },
   {
     "changeset": "compact-mobile-toolbar",
