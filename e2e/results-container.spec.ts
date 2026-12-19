@@ -22,7 +22,7 @@ test('demo toolbar moves complete results between classic and split layouts', as
     page.locator('#separate-results .ldforge-result-tabs'),
   ).toBeVisible();
   await expect(
-    page.locator('#separate-results .ldforge-result-download'),
+    page.locator('#separate-results .ldforge-result-export'),
   ).toBeVisible();
   const queryBounds = await page.locator('#editor').boundingBox();
   const resultBounds = await page.locator('#separate-results').boundingBox();

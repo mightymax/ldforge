@@ -7,16 +7,22 @@ import { tags } from '@lezer/highlight';
 import './code-examples.css';
 
 const highlighting = HighlightStyle.define([
-  { tag: [tags.keyword, tags.modifier], color: '#7040a0' },
-  { tag: [tags.string, tags.regexp], color: '#20623b' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#9b4019' },
-  { tag: [tags.typeName, tags.className], color: '#285c91' },
+  { tag: [tags.keyword, tags.modifier], color: 'var(--site-code-keyword)' },
+  { tag: [tags.string, tags.regexp], color: 'var(--site-green)' },
+  {
+    tag: [tags.number, tags.bool, tags.null],
+    color: 'var(--site-code-number)',
+  },
+  { tag: [tags.typeName, tags.className], color: 'var(--site-code-type)' },
   {
     tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
-    color: '#255a92',
+    color: 'var(--site-code-function)',
   },
-  { tag: tags.comment, color: '#586a75', fontStyle: 'italic' },
-  { tag: [tags.variableName, tags.propertyName], color: '#213747' },
+  { tag: tags.comment, color: 'var(--site-code-muted)', fontStyle: 'italic' },
+  {
+    tag: [tags.variableName, tags.propertyName],
+    color: 'var(--site-code-text)',
+  },
 ]);
 
 /** Small read-only CodeMirror views: no history, completion or query diagnostics. */
@@ -109,8 +115,8 @@ export function mountCodeExamples(container: Element): () => void {
             syntaxHighlighting(highlighting),
             EditorView.theme({
               '&': {
-                color: '#213747',
-                backgroundColor: '#ffffff',
+                color: 'var(--site-code-text)',
+                backgroundColor: 'var(--site-raised)',
                 fontSize: '13px',
               },
               '.cm-scroller': {
@@ -122,12 +128,12 @@ export function mountCodeExamples(container: Element): () => void {
               '.cm-content': { padding: '14px 0', minWidth: '100%' },
               '.cm-line': { padding: '0 16px' },
               '.cm-gutters': {
-                backgroundColor: '#f7f9fa',
-                color: '#687985',
-                borderRight: '1px solid #e1e7eb',
+                backgroundColor: 'var(--site-code-tint)',
+                color: 'var(--site-code-muted)',
+                borderRight: '1px solid var(--site-code-border)',
               },
               '&.cm-focused': {
-                outline: '2px solid #528eeb',
+                outline: '2px solid var(--site-focus)',
                 outlineOffset: '-2px',
               },
             }),

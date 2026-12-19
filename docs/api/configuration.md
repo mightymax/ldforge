@@ -50,7 +50,7 @@ Every property is optional and defaults to `true`.
 | Property                | Shows or hides                                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `rendererDocumentation` | Book-icon link to the selected renderer’s usage guide, when its plugin provides a valid `documentationUrl`.                 |
-| `download`              | CSV download icon in the result toolbar; shown only for successful results.                                                 |
+| `download`              | CSV and Markdown copy/download menu in the result toolbar, available for successful results.                                |
 | `run`                   | The action with reserved ID `run`, including `createRunButton()`.                                                           |
 | `cancel`                | The action with reserved ID `cancel`, including `createCancelButton()`.                                                     |
 | `prefixFolding`         | Gutter arrows to fold and unfold PREFIX declarations. Hiding these leaves the folding API and keyboard shortcuts available. |

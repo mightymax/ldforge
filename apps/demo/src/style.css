@@ -1,7 +1,82 @@
 :root {
+  --site-page: #f4f5ef;
+  --site-border: #d9dfd5;
+  --site-raised: #fff;
+  --site-tint: #e7eddf;
+  --site-muted: #526b5d;
+  --site-text: #183c35;
+  --site-link: #285c46;
+  --site-accent: #075e55;
+  --site-green: #20623b;
+  --site-red: #8b3434;
+  --site-focus: #528eeb;
+  --site-code-text: #213747;
+  --site-code-muted: #586a75;
+  --site-code-tint: #f5f8fa;
+  --site-code-border: #d8e1e7;
+  --site-code-added: #e4f3e8;
+  --site-code-removed: #fce8e8;
+  --site-code-keyword: #7040a0;
+  --site-code-number: #9b4019;
+  --site-code-type: #285c91;
+  --site-code-function: #255a92;
+}
+@supports (color: light-dark(black, white)) {
+  :root {
+    color-scheme: var(--ldforge-color-scheme, light dark);
+    --site-page: light-dark(#f4f5ef, #101b18);
+    --site-border: light-dark(#d9dfd5, #425952);
+    --site-raised: light-dark(#fff, #172622);
+    --site-tint: light-dark(#e7eddf, #213730);
+    --site-muted: light-dark(#526b5d, #adbbb2);
+    --site-text: light-dark(#183c35, #e0ede8);
+    --site-link: light-dark(#285c46, #91d8b8);
+    --site-accent: light-dark(#075e55, #83d7bf);
+    --site-green: light-dark(#20623b, #a1e2ba);
+    --site-red: light-dark(#8b3434, #ffb5a9);
+    --site-focus: light-dark(#528eeb, #98c0ff);
+    --site-code-text: light-dark(#213747, #dce9ec);
+    --site-code-muted: light-dark(#586a75, #a4bac4);
+    --site-code-tint: light-dark(#f5f8fa, #213437);
+    --site-code-border: light-dark(#d8e1e7, #425962);
+    --site-code-added: light-dark(#e4f3e8, #223e30);
+    --site-code-removed: light-dark(#fce8e8, #41292f);
+    --site-code-keyword: light-dark(#7040a0, #d8afff);
+    --site-code-number: light-dark(#9b4019, #ffc0a1);
+    --site-code-type: light-dark(#285c91, #adc9ff);
+    --site-code-function: light-dark(#255a92, #8ad9ee);
+  }
+  :root[data-site-theme='light'] {
+    --ldforge-color-scheme: light;
+  }
+  :root[data-site-theme='dark'] {
+    --ldforge-color-scheme: dark;
+  }
+}
+.site-theme-toggle {
+  font: inherit;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--site-raised);
+  color: var(--site-text);
+  border: 1px solid var(--site-border);
+  border-radius: 6px;
+}
+.site-theme-toggle:hover {
+  background: var(--site-tint);
+}
+.site-theme-toggle:focus-visible {
+  outline: 3px solid var(--site-focus);
+  outline-offset: 2px;
+}
+:root {
   font-family: Inter, system-ui, sans-serif;
-  color: var(--ldforge-text, #183c35);
-  background: #f4f5ef;
+  color: var(--ldforge-text, var(--site-text));
+  background: var(--site-page);
   font-synthesis: none;
 }
 * {
@@ -20,14 +95,14 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-bottom: 1px solid #d9dfd5;
+  border-bottom: 1px solid var(--site-border);
   padding-bottom: 25px;
 }
 .wordmark {
   display: flex;
   align-items: center;
   gap: 0;
-  color: var(--ldforge-text, #183c35);
+  color: var(--ldforge-text, var(--site-text));
   font-size: 26px;
   letter-spacing: -1px;
   font-weight: 800;
@@ -39,7 +114,7 @@ header {
 .badge {
   margin-left: 18px;
   padding: 5px 8px;
-  background: #e3ebdc;
+  background: var(--site-tint);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -55,7 +130,7 @@ header {
   padding: 54px 0 26px;
 }
 .eyebrow {
-  color: #537460;
+  color: var(--site-muted);
 }
 h1 {
   font-size: clamp(36px, 5vw, 58px);
@@ -65,12 +140,12 @@ h1 {
   margin: 18px 0;
 }
 h1 span {
-  color: #64816b;
+  color: var(--site-muted);
 }
 .intro > p:last-child {
   font-size: 15px;
   line-height: 1.7;
-  color: #60736c;
+  color: var(--site-muted);
 }
 #connection {
   margin: 8px 0 22px;
@@ -87,12 +162,12 @@ h1 span {
 }
 input,
 .connection-row button {
-  border: 1px solid var(--ldforge-border, #c9d4ca);
+  border: 1px solid var(--ldforge-border, var(--site-border));
   padding: 10px 12px;
   border-radius: 6px;
   font: inherit;
   font-size: 13px;
-  background: #fff;
+  background: var(--site-raised);
 }
 input {
   flex: 1;
@@ -100,11 +175,11 @@ input {
 }
 .connection-row button {
   cursor: pointer;
-  color: var(--ldforge-text, #183c35);
+  color: var(--ldforge-text, var(--site-text));
 }
 #connection-status {
   font-size: 12px;
-  color: var(--ldforge-muted, #526b5d);
+  color: var(--ldforge-muted, var(--site-muted));
   line-height: 1.5;
 }
 footer {
@@ -113,10 +188,10 @@ footer {
   gap: 16px;
   padding: 18px 0 34px;
   font-size: 11px;
-  color: #657c6c;
+  color: var(--site-muted);
 }
 aside {
-  border-top: 1px solid #d9dfd5;
+  border-top: 1px solid var(--site-border);
   padding-top: 24px;
 }
 h2 {
@@ -130,10 +205,10 @@ h2 {
 }
 article code {
   font-size: 12px;
-  color: #285c46;
+  color: var(--site-link);
 }
 article p {
-  color: #65756b;
+  color: var(--site-muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -164,19 +239,19 @@ header nav {
   font-size: 13px;
 }
 header nav a {
-  color: var(--ldforge-muted, #526b5d);
+  color: var(--ldforge-muted, var(--site-muted));
   text-decoration: none;
   padding: 6px 0;
 }
 header nav a[aria-current='page'] {
-  color: var(--ldforge-text, #183c35);
-  border-bottom: 2px solid #075e55;
+  color: var(--ldforge-text, var(--site-text));
+  border-bottom: 2px solid var(--site-accent);
 }
 header nav a:hover {
   text-decoration: underline;
 }
 a:focus-visible {
-  outline: 3px solid #528eeb;
+  outline: 3px solid var(--site-focus);
   outline-offset: 4px;
 }
 .guide .intro {
@@ -186,12 +261,12 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
-  border-block: 1px solid #d9dfd5;
+  border-block: 1px solid var(--site-border);
   padding: 18px 0;
   font-size: 12px;
 }
 .guide a {
-  color: #285c46;
+  color: var(--site-link);
   text-underline-offset: 4px;
 }
 .guide-section {
@@ -200,7 +275,7 @@ a:focus-visible {
   scroll-margin-top: 24px;
 }
 .guide-section + .guide-section {
-  border-top: 1px solid #d9dfd5;
+  border-top: 1px solid var(--site-border);
   margin-top: 20px;
 }
 .guide-section h2 {
@@ -212,7 +287,7 @@ a:focus-visible {
 .guide-ending p {
   font-size: 15px;
   line-height: 1.8;
-  color: #52665b;
+  color: var(--site-muted);
 }
 .guide code {
   font-family: ui-monospace, monospace;
@@ -232,8 +307,8 @@ a:focus-visible {
   overflow-wrap: normal;
 }
 .guide-note {
-  border-left: 3px solid #64816b;
-  background: #e7eddf;
+  border-left: 3px solid var(--site-muted);
+  background: var(--site-tint);
   padding: 18px 22px;
   border-radius: 0 6px 6px 0;
 }
@@ -266,7 +341,7 @@ a:focus-visible {
 }
 #endpoint-history-help {
   font-size: 12px;
-  color: var(--ldforge-muted, #526b5d);
+  color: var(--ldforge-muted, var(--site-muted));
   line-height: 1.5;
   margin: 8px 0 16px;
 }
@@ -276,7 +351,7 @@ a:focus-visible {
 }
 #connection fieldset {
   min-width: 0;
-  border: 1px solid var(--ldforge-border, #c9d4ca);
+  border: 1px solid var(--ldforge-border, var(--site-border));
   border-radius: 6px;
   margin: 16px 0;
   padding: 16px;
@@ -294,7 +369,7 @@ a:focus-visible {
 .settings-help {
   font-size: 12px;
   line-height: 1.6;
-  color: var(--ldforge-muted, #526b5d);
+  color: var(--ldforge-muted, var(--site-muted));
 }
 .headers-heading {
   display: flex;
@@ -337,16 +412,16 @@ header nav {
 }
 header nav .repository-link {
   padding-left: 16px;
-  border-left: 1px solid #d9dfd5;
-  color: var(--ldforge-text, #183c35);
+  border-left: 1px solid var(--site-border);
+  color: var(--ldforge-text, var(--site-text));
   font-weight: 600;
 }
 .site-imprint {
   display: block;
   margin-top: 48px;
   padding-top: 22px;
-  border-top: 1px solid #d9dfd5;
-  color: #63776d;
+  border-top: 1px solid var(--site-border);
+  color: var(--site-muted);
   font-size: 12px;
 }
 .site-imprint p {
@@ -360,7 +435,7 @@ header nav .repository-link {
   gap: 8px 18px;
 }
 .site-imprint a {
-  color: #285c46;
+  color: var(--site-link);
   text-underline-offset: 3px;
 }
 .site-imprint .license-link {
@@ -388,7 +463,7 @@ header nav .repository-link {
 
 .active-endpoint {
   margin: 8px 2px 0;
-  color: #537460;
+  color: var(--site-muted);
   font-size: 11px;
   line-height: 1.5;
   overflow: hidden;
@@ -422,13 +497,13 @@ header nav .repository-link {
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--ldforge-border, #c9d4ca);
+  border: 1px solid var(--ldforge-border, var(--site-border));
   border-radius: 7px;
-  background: var(--ldforge-surface, #fff);
+  background: var(--ldforge-surface, var(--site-raised));
   margin-top: 8px;
 }
 .endpoint-choice[data-active='true'] {
-  border-color: var(--ldforge-accent, #075e55);
+  border-color: var(--ldforge-accent, var(--site-accent));
   background: var(--ldforge-surface-tinted, #f5f8f7);
 }
 .endpoint-choice > label {
@@ -452,7 +527,7 @@ header nav .repository-link {
 .endpoint-choice-details small {
   display: block;
   margin-top: 3px;
-  color: var(--ldforge-muted, #526b5d);
+  color: var(--ldforge-muted, var(--site-muted));
   font-size: 11px;
 }
 .endpoint-edit-button {
@@ -505,8 +580,8 @@ header nav .repository-link {
 }
 .endpoint-copy:hover,
 .endpoint-copy[data-copied='true'] {
-  background: #e3ebdc;
-  color: #075e55;
+  background: var(--site-tint);
+  color: var(--site-accent);
 }
 @media (max-width: 640px) {
   .endpoint-choice {
@@ -565,7 +640,7 @@ header nav .repository-link {
   padding: 7px 12px;
 }
 #editor [data-button-group='layout'] > button[aria-pressed='true'] {
-  color: var(--ldforge-accent);
+  color: var(--ldforge-accent-text, var(--ldforge-accent));
   background: var(--ldforge-selected, #e5efec);
 }
 #editor [data-button-group='layout'] svg {

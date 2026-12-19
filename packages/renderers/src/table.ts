@@ -395,11 +395,11 @@ export function createTableRenderer(
                 'aria-expanded',
                 String(binding === expanded && variable === expandedVariable),
               );
-              const infoIcon = createSvgIcon([
-                'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
-                'M12 11v6M12 7h.01',
-              ])(doc);
-              button.append(infoIcon);
+              button.append(
+                createSvgIcon(['M3 6h12M3 12h10M3 18h8', 'm15 13 3 3 3-3'])(
+                  doc,
+                ),
+              );
               button.onclick = () => {
                 if (
                   expanded === binding &&

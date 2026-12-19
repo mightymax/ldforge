@@ -3,9 +3,9 @@
   min-width: 0;
   margin: 20px 0;
   overflow: hidden;
-  border: 1px solid #d8e1e7;
+  border: 1px solid var(--site-code-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--site-raised);
 }
 .code-example-toolbar {
   display: flex;
@@ -13,32 +13,32 @@
   align-items: center;
   gap: 12px;
   padding: 7px 12px;
-  border-bottom: 1px solid #e1e7eb;
-  background: #f5f8fa;
-  color: #526572;
+  border-bottom: 1px solid var(--site-code-border);
+  background: var(--site-code-tint);
+  color: var(--site-code-muted);
   font-size: 11px;
 }
 .code-example-toolbar button {
   padding: 4px 9px;
-  border: 1px solid #cad6de;
+  border: 1px solid var(--site-code-border);
   border-radius: 4px;
-  background: #fff;
-  color: #284456;
+  background: var(--site-raised);
+  color: var(--site-code-text);
   font: inherit;
   cursor: pointer;
 }
 .code-example-toolbar button:hover {
-  background: #eaf0f5;
+  background: var(--site-code-tint);
 }
 .code-example .cm-editor {
   max-width: 100%;
 }
 
 .code-example .cm-line.code-diff-added {
-  background: #e4f3e8;
-  color: #18562d;
+  background: var(--site-code-added);
+  color: var(--site-green);
 }
 .code-example .cm-line.code-diff-removed {
-  background: #fce8e8;
-  color: #853030;
+  background: var(--site-code-removed);
+  color: var(--site-red);
 }

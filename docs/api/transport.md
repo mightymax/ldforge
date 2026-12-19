@@ -58,13 +58,22 @@ The HTTP executor uses the RDF response's Content-Type to choose the parser. It 
 
 The N3 browser parser is dynamically imported only for RDF graph responses. Bundlers emit a separate lazy chunk; it is not part of initial SELECT/ASK loading. Unlike the optional chart CDN runtime, this parser dependency is installed with core and self-hosted by the application build. Parsing includes RDF validation and does not fetch linked IRIs.
 
-## CSV export
+## Result export
 
-The result toolbar provides an icon button labeled **Download CSV** (**CSV downloaden** in Dutch). It downloads `results.csv` locally, with UTF-8 content and media type `text/csv;charset=utf-8`. It appears only for a successful result, independently of whether a renderer supports it. Starting another query, cancelling, errors or changing query tabs clears the previous result and hides the download. Set `controls: { download: false }` to hide it.
+Open **Export results** in the result toolbar and choose **Copy CSV**, **Download CSV**,
+**Copy Markdown**, or **Download Markdown**. Downloads are UTF-8 files named
+`results.csv` and `results.md`. Copy uses the browser clipboard when available.
+The menu appears for successful results. Starting another query or changing query
+tabs hides the menu until a result is available. Set `controls: { download: false }`
+to hide all four actions.
 
 The export always includes the complete result, regardless of the selected renderer. Graph results use subject/predicate/object columns. SELECT uses the declared variable order as column headers, one row per binding, empty fields for unbound values, absolute URI values and `_:`-prefixed blank-node identifiers. Commas, double quotes and line breaks are escaped with CSV quoting; records use CRLF. Empty results still include their headers. ASK exports a `boolean` column with one `true` or `false` row; these machine values are not localized.
 
-CSV retains lexical values but does not encode datatype or language metadata. Values are exported unchanged, including spreadsheet formula-like text. Use the normalized JSON model when RDF term metadata is required.
+Markdown uses a GitHub Flavored Markdown table with the same columns and values.
+Pipes and inline markup in values are escaped, and line breaks stay inside their
+cells. Columns are padded for readability in plain text.
+
+CSV and Markdown retain lexical values but do not encode datatype or language metadata. Values are exported unchanged, including spreadsheet formula-like text. Use the normalized JSON model when RDF term metadata is required.
 
 `serializeResultsCsv(result: QueryResult): string` is exported by `@ldforge/core` for host-owned downloads or server use. It performs no DOM or network operations:
 

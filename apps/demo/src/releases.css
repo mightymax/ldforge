@@ -20,16 +20,16 @@
   display: block;
   padding: 8px;
   border-radius: 5px;
-  color: #315b48;
+  color: var(--site-link);
   text-decoration: none;
 }
 .release-sidebar nav a:hover,
 .release-sidebar nav a:focus-visible {
-  background: #e4ecdf;
+  background: var(--site-tint);
 }
 .release-entry {
   padding: 24px 0 36px;
-  border-top: 1px solid #d9dfd5;
+  border-top: 1px solid var(--site-border);
   scroll-margin-top: 20px;
   overflow-wrap: anywhere;
   font-size: 14px;
@@ -47,7 +47,7 @@
 }
 .release-entry a,
 .intro > a {
-  color: #075e55;
+  color: var(--site-accent);
   text-underline-offset: 3px;
 }
 .release-entry li + li {
@@ -61,17 +61,17 @@
 .release-entry th,
 .release-entry td {
   padding: 9px 10px;
-  border-bottom: 1px solid #d9dfd5;
+  border-bottom: 1px solid var(--site-border);
   text-align: left;
 }
 .release-entry th {
-  background: #eaf0e5;
+  background: var(--site-tint);
 }
 .release-entry pre {
   padding: 16px;
   max-width: 100%;
   overflow: auto;
-  background: #eaf0e5;
+  background: var(--site-tint);
   border-radius: 8px;
   font-size: 12px;
   line-height: 1.6;

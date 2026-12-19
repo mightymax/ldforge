@@ -213,14 +213,18 @@ editor.setThemeMainColor(); // Restore the existing stylesheet/host CSS theme.
 theme never changes query text, history, execution, or persistence callbacks.
 Hosts own persistence. Multiple editors can use different colors on one page.
 
-With no option, the existing green styling is retained. A supplied color derives
-light surfaces, borders, hover/selected backgrounds, focus and text colors on the
-editor root. Filled actions use the exact main color and whichever of black or
-white has the higher contrast (at least 4.5:1). Accent text is darkened separately
-for readability on light surfaces. This is a light UI theme; syntax colors,
-semantic error/warning colors and visualization data palettes remain independent.
-Host-authored result CSS and external visualization widgets may supply their own
-colors.
+The editor follows the browser's light or dark preference, including changes
+while the editor is open. To choose a scheme for an embed, set
+`--ldforge-color-scheme: light` or `--ldforge-color-scheme: dark` on its host.
+If the results panel is mounted separately, set the property on a common ancestor
+of both hosts or on both hosts. The demo site offers System, Light and Dark
+and saves the choice across its pages.
+
+A supplied main color derives surfaces, borders, hover and selected backgrounds,
+focus outlines and text colors for both schemes. Filled actions use the exact
+main color and whichever of black or white has the higher contrast (at least
+4.5:1). Accent text is adjusted for readability on each surface. Host-authored
+plugins, map tiles and external visualizations can supply their own colors.
 
 ### Shared CSS variables
 
@@ -232,18 +236,17 @@ including in the inline wizard panel. They update automatically after a runtime 
 | `--ldforge-accent`                                     | Exact main color; filled actions and accents. Default `#075e55`.                            |
 | `--ldforge-accent-fill`                                | Main color for secondary filled controls; falls back to legacy component greens when unset. |
 | `--ldforge-on-accent`                                  | Black or white foreground on the main color.                                                |
-| `--ldforge-accent-text`                                | Readable accent text on light surfaces.                                                     |
+| `--ldforge-accent-text`                                | Readable accent text for the active scheme.                                                 |
 | `--ldforge-text`, `--ldforge-muted`                    | Main and secondary UI text.                                                                 |
-| `--ldforge-surface`                                    | White base surface.                                                                         |
-| `--ldforge-surface-subtle`, `--ldforge-surface-tinted` | Coordinated light surfaces.                                                                 |
+| `--ldforge-surface`                                    | Base surface.                                                                               |
+| `--ldforge-surface-subtle`, `--ldforge-surface-tinted` | Coordinated secondary surfaces.                                                             |
 | `--ldforge-hover`, `--ldforge-selected`                | Hover and selection surfaces.                                                               |
 | `--ldforge-border`, `--ldforge-border-strong`          | Regular and emphasized borders. Default regular border `#d6dedd`.                           |
-| `--ldforge-focus`                                      | Focus outline on light surfaces.                                                            |
+| `--ldforge-focus`                                      | Focus outline for the active scheme.                                                        |
 | `--ldforge-shadow`, `--ldforge-backdrop`               | Translucent shadow/backdrop colors.                                                         |
 
 The configuration writes tokens inline on the `.ldforge` root. Reset removes
-these inline tokens and restores CSS overrides/defaults. Without a configured
-theme, tokens other than the existing accent and border may be unset: use
+these inline tokens and restores CSS overrides/defaults. Use
 fallbacks to retain your plugin's current appearance, for example:
 
 ```css

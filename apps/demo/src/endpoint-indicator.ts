@@ -62,7 +62,7 @@ export function createEndpointIndicator(container: HTMLElement) {
           button.title = failed;
         }
       });
-      container.append('Endpoint: ', code, button);
+      container.append(doc.createTextNode('Endpoint: '), code, button);
     },
     destroy(): void {
       disposed = true;

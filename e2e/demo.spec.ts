@@ -41,6 +41,28 @@ test('runs fixture queries, switches result plugins and uses example button plug
   expect(errors).toEqual([]);
 });
 
+test('loads a remote example when an extension intercepts DOM insertion', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const append = Element.prototype.append;
+    Element.prototype.append = function (...items: (Node | string)[]) {
+      if (items.some((item) => typeof item === 'string')) {
+        throw new TypeError('Expected a DOM node');
+      }
+      append.apply(this, items);
+    };
+  });
+  await page.goto('/');
+  await chooseExample(page, 'Dataset publishers (table)');
+  await expect(
+    page.getByRole('textbox', { name: 'SPARQL query' }),
+  ).toContainText('select ?publisher');
+  await expect(
+    page.getByRole('button', { name: 'Copy endpoint URL' }),
+  ).toBeVisible();
+});
+
 test('connects an HTTP endpoint and reports transport errors', async ({
   page,
 }) => {
@@ -595,13 +617,17 @@ test('inserts missing known prefixes during typing and persists the updated quer
   await expect(query).toContainText('schema:description ?description');
 });
 
-test('uses accessible result tabs and downloads complete CSV independently of the active renderer', async ({
+test('uses accessible result tabs and exports CSV and Markdown independently of the active renderer', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(
-    page.getByRole('button', { name: 'Download CSV', exact: true }),
-  ).toBeHidden();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const trigger = page.getByRole('button', {
+    name: 'Export results',
+    exact: true,
+  });
+  const menu = page.getByRole('menu', { name: 'Export results', exact: true });
+  await expect(trigger).toBeHidden();
   await expect(
     page.getByRole('button', { name: 'Run query', exact: true }).locator('svg'),
   ).toHaveCount(1);
@@ -622,18 +648,52 @@ test('uses accessible result tabs and downloads complete CSV independently of th
   await expect(
     tabs.getByRole('tab', { name: 'JSON', exact: true }),
   ).toHaveAttribute('aria-selected', 'true');
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV', exact: true }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe('results.csv');
-  const stream = await download.createReadStream();
-  if (!stream) throw new Error('Missing CSV download');
-  const chunks: Buffer[] = [];
-  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
-  const csv = Buffer.concat(chunks).toString('utf8');
-  expect(csv).toContain('Amsterdam');
-  expect(csv).toContain('Rotterdam');
-  expect(csv.trim().split('\r\n')).toHaveLength(4);
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Copy CSV',
+    'Download CSV',
+    'Copy Markdown',
+    'Download Markdown',
+  ]);
+  await expect(menu.getByRole('menuitem', { name: 'Copy CSV' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+
+  for (const [format, filename] of [
+    ['CSV', 'results.csv'],
+    ['Markdown', 'results.md'],
+  ] as const) {
+    await trigger.click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      menu.getByRole('menuitem', { name: 'Download ' + format }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(filename);
+    const stream = await download.createReadStream();
+    if (!stream) throw new Error('Missing ' + format + ' download');
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const content = Buffer.concat(chunks).toString('utf8');
+    expect(content).toContain('Amsterdam');
+    expect(content).toContain('Rotterdam');
+    if (format === 'CSV') {
+      expect(content.trim().split('\r\n')).toHaveLength(4);
+    } else {
+      expect(content.trimEnd().split('\n')).toHaveLength(5);
+      expect(content).toMatch(/^\| resource +\| label +\|\n\| -+ \| -+ \|/);
+    }
+
+    await trigger.click();
+    await menu.getByRole('menuitem', { name: 'Copy ' + format }).click();
+    await expect(page.locator('.ldforge-status')).toHaveText(
+      format + ' copied.',
+    );
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied.replaceAll('\r\n', '\n')).toBe(
+      content.replaceAll('\r\n', '\n'),
+    );
+  }
   await chooseExample(page, 'ASK example');
   await page.getByRole('button', { name: 'Run query', exact: true }).click();
   await expect(

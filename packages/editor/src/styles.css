@@ -1,14 +1,83 @@
 .ldforge {
-  --ldforge-accent: #075e55;
   --ldforge-border: #d6dedd;
+  --ldforge-accent: #075e55;
   font:
     0.9375rem/1.5 system-ui,
     sans-serif;
   color: var(--ldforge-text, #182e2b);
   background: var(--ldforge-surface, #fff);
-  border: 1px solid var(--ldforge-border);
+  border: 1px solid var(--ldforge-border, #d6dedd);
   border-radius: 12px;
   overflow: hidden;
+}
+@supports (color: light-dark(black, white)) {
+  .ldforge {
+    color-scheme: var(--ldforge-color-scheme, light dark);
+    --ldforge-text: light-dark(#182e2b, #e0ede8);
+    --ldforge-muted: light-dark(#65756f, #a4bbb2);
+    --ldforge-surface: light-dark(#fff, #172321);
+    --ldforge-surface-subtle: light-dark(#fafcfb, #1a2825);
+    --ldforge-surface-tinted: light-dark(#f5f8f7, #21322e);
+    --ldforge-hover: light-dark(#edf4f1, #2b413b);
+    --ldforge-selected: light-dark(#eef7f1, #304943);
+    --ldforge-border-strong: light-dark(#92b6a3, #607e73);
+    --ldforge-accent-text: light-dark(#216b50, #8bdcc0);
+    --ldforge-focus: light-dark(#528eeb, #98c0ff);
+    --ldforge-button-hover-overlay: light-dark(#00000012, #ffffff1a);
+    --ldforge-warning-icon: light-dark(#936719, #efc475);
+    --ldforge-error-text: light-dark(#a12e36, #ffa8ad);
+    --ldforge-shadow: light-dark(#183c3526, #00000066);
+    --ldforge-syntax-404740: light-dark(#404740, #a4bbb2);
+    --ldforge-syntax-708: light-dark(#708, #d8afff);
+    --ldforge-syntax-219: light-dark(#219, #b2c7ff);
+    --ldforge-syntax-164: light-dark(#164, #a1e2ba);
+    --ldforge-syntax-a11: light-dark(#a11, #ffc0a1);
+    --ldforge-syntax-e40: light-dark(#e40, #ffca88);
+    --ldforge-syntax-00f: light-dark(#00f, #a5baff);
+    --ldforge-syntax-256: light-dark(#256, #8ad9ee);
+    --ldforge-syntax-30a: light-dark(#30a, #c2b5ff);
+    --ldforge-syntax-085: light-dark(#085, #7edec7);
+    --ldforge-syntax-167: light-dark(#167, #8ad9ee);
+    --ldforge-syntax-00c: light-dark(#00c, #adc9ff);
+    --ldforge-syntax-940: light-dark(#940, #a4bbb2);
+    --ldforge-syntax-f00: light-dark(#f00, #ffa8ad);
+    --ldforge-border: light-dark(#d6dedd, #425952);
+  }
+  .ldforge .cm-editor .cm-cursor {
+    border-left-color: var(--ldforge-text);
+  }
+  .ldforge .cm-editor .cm-gutters {
+    color: var(--ldforge-muted);
+  }
+  .ldforge .cm-editor .cm-content {
+    caret-color: var(--ldforge-text);
+  }
+  .ldforge .cm-editor .cm-tooltip,
+  .ldforge .cm-editor .cm-foldPlaceholder {
+    background: var(--ldforge-surface-tinted);
+    border-color: var(--ldforge-border);
+    color: var(--ldforge-text);
+  }
+  .ldforge .cm-editor .cm-tooltip-autocomplete ul li[aria-selected] {
+    background: var(--ldforge-selected);
+    color: var(--ldforge-text);
+  }
+  .ldforge .cm-editor .cm-tooltip-above .cm-tooltip-arrow::before {
+    border-top-color: var(--ldforge-border);
+  }
+  .ldforge .cm-editor .cm-tooltip-above .cm-tooltip-arrow::after {
+    border-top-color: var(--ldforge-surface-tinted);
+  }
+  .ldforge .cm-editor .cm-tooltip-below .cm-tooltip-arrow::before {
+    border-bottom-color: var(--ldforge-border);
+  }
+  .ldforge .cm-editor .cm-tooltip-below .cm-tooltip-arrow::after {
+    border-bottom-color: var(--ldforge-surface-tinted);
+  }
+  .ldforge .cm-editor .cm-content ::selection,
+  .ldforge .cm-editor .cm-content::selection {
+    background: light-dark(#c4def9, #385c79);
+  }
 }
 .ldforge input {
   accent-color: var(--ldforge-accent);
@@ -148,7 +217,7 @@
   min-width: 0;
 }
 .ldforge-renderer-docs,
-.ldforge-result-toolbar > .ldforge-result-download {
+.ldforge-result-export .ldforge-toolbar-dropdown > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,8 +226,23 @@
   border-color: transparent;
   background: transparent;
 }
-.ldforge-renderer-docs:is(a):hover,
-.ldforge-result-download:is(a):hover {
+.ldforge-result-export {
+  flex-shrink: 0;
+}
+.ldforge-result-export .ldforge-toolbar-dropdown > button {
+  font-size: 0;
+  gap: 0;
+}
+.ldforge-result-export
+  .ldforge-toolbar-dropdown
+  > button[aria-expanded='true'] {
+  background: var(--ldforge-hover, #edf4f1);
+}
+.ldforge-result-export .ldforge-dropdown-chevron {
+  width: 12px;
+  height: 12px;
+}
+.ldforge-renderer-docs:is(a):hover {
   background: var(--ldforge-hover, #edf4f1);
 }
 .ldforge-icon {
@@ -176,7 +260,7 @@
 }
 .ldforge-renderer-docs[hidden],
 .ldforge-result-tabs[hidden],
-.ldforge-result-download[hidden] {
+.ldforge-result-export[hidden] {
   display: none;
 }
 @media (max-width: 540px) {
@@ -834,6 +918,11 @@
   opacity: 0.55;
   transition: opacity 120ms ease;
 }
+.ldforge-resource-info[aria-expanded='true'] svg path:last-child {
+  transform: rotate(180deg);
+  transform-origin: center;
+  transform-box: fill-box;
+}
 .ldforge-resource-info:hover svg,
 .ldforge-resource-info:focus-visible svg {
   opacity: 1;
@@ -999,7 +1088,7 @@
 }
 .ldforge-renderer-wizard > [role='alert'] {
   margin: 0 24px 16px;
-  color: #a12e36;
+  color: var(--ldforge-error-text, #a12e36);
 }
 @media (max-width: 540px) {
   .ldforge-wizard-renderers {
@@ -1388,7 +1477,7 @@
   height: 17px;
 }
 .ldforge-share-dialog .ldforge-share-copy[data-copied='true'] {
-  color: var(--ldforge-accent);
+  color: var(--ldforge-accent-text, var(--ldforge-accent));
   background: var(--ldforge-hover, #e5f3e9);
   border-color: var(--ldforge-accent);
 }

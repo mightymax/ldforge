@@ -59,6 +59,7 @@ import {
 import {
   syntaxHighlighting,
   defaultHighlightStyle,
+  HighlightStyle,
 } from '@codemirror/language';
 import { sparqlSupport } from './sparql/index.js';
 import { namespaceCatalog } from './sparql/vocabulary.js';
@@ -78,6 +79,22 @@ export type {
 } from './tab-api.js';
 import type { SparqlOptions } from './sparql/index.js';
 export * from './sparql/index.js';
+const queryHighlightStyle = HighlightStyle.define(
+  defaultHighlightStyle.specs.map((spec) =>
+    typeof spec.color === 'string'
+      ? {
+          ...spec,
+          color:
+            'var(--ldforge-syntax-' +
+            spec.color.slice(1) +
+            ', ' +
+            spec.color +
+            ')',
+        }
+      : spec,
+  ),
+);
+
 import {
   parseQueryViewDirectives,
   createSvgIcon,
@@ -88,7 +105,7 @@ import {
   translate,
 } from '@ldforge/core';
 import { appendIcon } from './icons.js';
-import { downloadResultsCsv } from './result-download.js';
+import { createResultExport } from './result-export.js';
 import { formatQueryStatus } from './query-status.js';
 import { QueryTabs, renderQueryTabs } from './query-tabs.js';
 import type { QueryWorkspace } from './query-tabs.js';
@@ -424,11 +441,9 @@ export function createEditor(
   resultTabs.className = 'ldforge-result-tabs';
   resultTabs.setAttribute('role', 'tablist');
   resultTabs.hidden = true;
-  const download = doc.createElement('button');
-  download.type = 'button';
-  download.className = 'ldforge-result-download';
-  appendIcon(download, createSvgIcon(['M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5']));
-  download.hidden = true;
+  const exportHost = doc.createElement('div');
+  exportHost.className = 'ldforge-result-export';
+  exportHost.hidden = true;
   const loadingIndicator = doc.createElement('div');
   loadingIndicator.className = 'ldforge-loading-indicator';
   loadingIndicator.setAttribute('role', 'status');
@@ -446,7 +461,7 @@ export function createEditor(
     rendererDocs,
     createSvgIcon(['M4 3h7l1 2 1-2h7v16h-7l-1 2-1-2H4zM12 5v16']),
   );
-  resultToolbar.append(resultTabs, status, rendererDocs, download);
+  resultToolbar.append(resultTabs, status, rendererDocs, exportHost);
   const output = doc.createElement('div');
   output.className = 'ldforge-results';
   output.id = `${editorHost.id}-results`;
@@ -783,6 +798,7 @@ export function createEditor(
       keyboardHelp.destroy();
       rendererWizard.destroy();
       toolbarView.destroy();
+      resultExport.destroy();
       disposed = true;
       unsubscribe();
       controller.destroy();
@@ -825,7 +841,7 @@ export function createEditor(
         prefixFolding(controls.prefixFolding),
         history(),
         sparqlSupport(options.sparql, () => locale),
-        syntaxHighlighting(defaultHighlightStyle),
+        syntaxHighlighting(queryHighlightStyle),
         EditorView.lineWrapping,
         localeCompartment.of(editorLocale()),
         keymap.of([
@@ -989,6 +1005,14 @@ export function createEditor(
     root.remove();
     throw error;
   }
+
+  const resultExport = createResultExport(
+    exportHost,
+    status,
+    context,
+    controls.download,
+    () => locale,
+  );
 
   function closeToolPanels(
     except?: 'prefixes' | 'share' | 'keyboard' | 'settings' | 'wizard',
@@ -1268,8 +1292,7 @@ export function createEditor(
       rendererDocs.hidden = true;
       rendererDocs.removeAttribute('href');
       output.removeAttribute('aria-labelledby');
-      download.hidden =
-        !controls.download || controller.state.status !== 'success';
+      resultExport.refresh();
       const state = controller.state;
       if (state.status !== 'success') {
         refreshLoadingIndicator();
@@ -1387,17 +1410,6 @@ export function createEditor(
     resultTabs
       .querySelector<HTMLButtonElement>('[aria-selected="true"]')
       ?.focus();
-  });
-  download.addEventListener('click', () => {
-    const state = controller.state;
-    if (state.status !== 'success') return;
-    try {
-      downloadResultsCsv(doc, state.result);
-    } catch (error) {
-      status.textContent = translate(locale, 'downloadFailed', {
-        message: error instanceof Error ? error.message : String(error),
-      });
-    }
   });
   const unsubscribe = controller.subscribe((state) => {
     refreshButtons();
@@ -1534,8 +1546,6 @@ export function createEditor(
     toolbar.setAttribute('aria-label', translate(locale, 'actions'));
     output.setAttribute('aria-label', translate(locale, 'results'));
     resultTabs.setAttribute('aria-label', translate(locale, 'resultView'));
-    download.setAttribute('aria-label', translate(locale, 'downloadCsv'));
-    download.title = translate(locale, 'downloadCsv');
     settingsPanel.setAttribute('aria-label', translate(locale, 'settings'));
     toggle.title = translate(locale, 'settings');
     toggle.setAttribute('aria-label', translate(locale, 'settings'));

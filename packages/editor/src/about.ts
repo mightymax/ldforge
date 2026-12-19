@@ -25,7 +25,7 @@ export function createAboutControl(doc: Document, locale: Locale): HTMLElement {
   // Inline the project mark so embedded editors need no external image request.
   title.innerHTML =
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#075e55"/><path d="M20 46V20H43M20 33H36" stroke="#f3f8ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#f3f8ee"><circle cx="20" cy="20" r="4"/><circle cx="43" cy="20" r="4"/><circle cx="20" cy="33" r="4"/><circle cx="36" cy="33" r="4"/><circle cx="20" cy="46" r="4"/></g><path d="m45 38 2.5 5.5L53 46l-5.5 2.5L45 54l-2.5-5.5L37 46l5.5-2.5z" fill="#f4c66b"/></svg>';
-  title.append('LDForge');
+  title.appendChild(doc.createTextNode('LDForge'));
   const copyright = doc.createElement('p');
   copyright.className = 'ldforge-about-copyright';
   const copyrightIcon = createSvgIcon([
@@ -34,7 +34,7 @@ export function createAboutControl(doc: Document, locale: Locale): HTMLElement {
   ])(doc);
   const copyrightText = doc.createElement('span');
   copyrightText.setAttribute('aria-label', '© 2026 LDMax');
-  copyrightText.append('2026 ');
+  copyrightText.textContent = '2026 ';
   copyright.append(copyrightIcon, copyrightText);
   const owner = doc.createElement('a');
   owner.href = 'https://ldmax.nl/';

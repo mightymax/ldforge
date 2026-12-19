@@ -42,6 +42,10 @@ describe('live toolbar API', () => {
       dropdownWidth: 300,
       buttons: [button('first'), button('second')],
     });
+    const separators = () =>
+      host.querySelectorAll(
+        '[data-button-group="separated"] [role="separator"]',
+      );
     expect(() => group.addSeparator('missing')).toThrow('Unknown button');
     group.addSeparator('second');
     group.addSeparator('second');
@@ -49,31 +53,21 @@ describe('live toolbar API', () => {
       'first',
       'second',
     ]);
-    expect(
-      host.querySelectorAll('.ldforge-toolbar-separator[role="separator"]'),
-    ).toHaveLength(1);
+    expect(separators()).toHaveLength(1);
     group.setType('buttons');
-    expect(
-      host.querySelectorAll('.ldforge-toolbar-separator[role="separator"]'),
-    ).toHaveLength(0);
+    expect(separators()).toHaveLength(0);
     group.setType('dropdown');
-    expect(
-      host.querySelectorAll('.ldforge-toolbar-separator[role="separator"]'),
-    ).toHaveLength(1);
+    expect(separators()).toHaveLength(1);
     const second = toolbar.getButton('second');
     if (!second) throw new Error('Missing second button');
     toolbar.addButton(second);
-    expect(
-      host.querySelectorAll('.ldforge-toolbar-separator[role="separator"]'),
-    ).toHaveLength(0);
+    expect(separators()).toHaveLength(0);
     group.addButton(button('third'));
     group.addSeparator('third');
     const third = toolbar.getButton('third');
     if (!third) throw new Error('Missing third button');
     third.delete();
-    expect(
-      host.querySelectorAll('.ldforge-toolbar-separator[role="separator"]'),
-    ).toHaveLength(0);
+    expect(separators()).toHaveLength(0);
   });
 
   it('creates detached reusable buttons, moves them between groups and updates labels/actions', async () => {

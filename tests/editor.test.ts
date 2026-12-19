@@ -332,7 +332,7 @@ it('renders plugin icons, supports keyboard result tabs and retains accessible l
     host.querySelectorAll('.ldforge-core-actions button svg'),
   ).toHaveLength(1);
   expect(
-    host.querySelector('[aria-label="Download CSV"]')?.hasAttribute('hidden'),
+    host.querySelector('.ldforge-result-export')?.hasAttribute('hidden'),
   ).toBe(true);
   await editor.run();
   const tab = host.querySelector<HTMLButtonElement>(
@@ -365,11 +365,11 @@ it('renders plugin icons, supports keyboard result tabs and retains accessible l
     'Eigen',
   );
   expect(
-    host.querySelector('[aria-label="CSV downloaden"]')?.hasAttribute('hidden'),
+    host.querySelector('.ldforge-result-export')?.hasAttribute('hidden'),
   ).toBe(false);
 });
 
-it('hides CSV download when configured and clears result controls on a tab switch', async () => {
+it('hides result export when configured and clears result controls on a tab switch', async () => {
   const hidden = mount({
     executor,
     query: 'ASK {}',
@@ -377,9 +377,7 @@ it('hides CSV download when configured and clears result controls on a tab switc
   });
   await hidden.editor.run();
   expect(
-    hidden.host
-      .querySelector('[aria-label="Download CSV"]')
-      ?.hasAttribute('hidden'),
+    hidden.host.querySelector('.ldforge-result-export')?.hasAttribute('hidden'),
   ).toBe(true);
   const { editor, host } = mount({
     executor,
@@ -388,11 +386,11 @@ it('hides CSV download when configured and clears result controls on a tab switc
   });
   await editor.run();
   expect(
-    host.querySelector('[aria-label="Download CSV"]')?.hasAttribute('hidden'),
+    host.querySelector('.ldforge-result-export')?.hasAttribute('hidden'),
   ).toBe(false);
   editor.getTabs().addTab({ query: 'ASK {}', name: 'Other' });
   expect(
-    host.querySelector('[aria-label="Download CSV"]')?.hasAttribute('hidden'),
+    host.querySelector('.ldforge-result-export')?.hasAttribute('hidden'),
   ).toBe(true);
   expect(
     host.querySelectorAll('.ldforge-result-tabs [role="tab"]'),
@@ -857,7 +855,7 @@ describe('separate results host', () => {
       'Rendered',
     );
     expect(
-      external.querySelector<HTMLButtonElement>('.ldforge-result-download')
+      external.querySelector<HTMLButtonElement>('.ldforge-result-export')
         ?.hidden,
     ).toBe(false);
     expect(external.querySelector('.ldforge-loading-indicator')).toBeNull();

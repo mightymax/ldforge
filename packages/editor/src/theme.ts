@@ -82,6 +82,35 @@ export function applyTheme(
 ): void {
   for (const name of Object.keys(previous))
     root.style.removeProperty('--ldforge-' + name);
+  const supportsScheme = root.ownerDocument.defaultView?.CSS?.supports(
+    'color',
+    'light-dark(black, white)',
+  );
+  const accent = next.accent;
+  const dark: Record<string, string> = {};
+  if (supportsScheme && accent) {
+    const main = parseColor(accent);
+    const base: RGB = [23, 35, 33];
+    const ink = hex(mix(main, white, 0.65));
+    Object.assign(dark, {
+      'accent-text': ink,
+      text: hex(mix(main, white, 0.92)),
+      muted: hex(mix(main, white, 0.72)),
+      surface: hex(base),
+      'surface-subtle': hex(mix(base, main, 0.1)),
+      'surface-tinted': hex(mix(base, main, 0.16)),
+      hover: hex(mix(base, main, 0.24)),
+      selected: hex(mix(base, main, 0.3)),
+      border: hex(mix(base, white, 0.23)),
+      'border-strong': hex(mix(base, white, 0.38)),
+      focus: ink,
+      shadow: '#00000066',
+      backdrop: '#00000099',
+    });
+  }
   for (const [name, value] of Object.entries(next))
-    root.style.setProperty('--ldforge-' + name, value);
+    root.style.setProperty(
+      '--ldforge-' + name,
+      dark[name] ? `light-dark(${value}, ${dark[name]})` : value,
+    );
 }

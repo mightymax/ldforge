@@ -1,6 +1,6 @@
 # Plugins
 
-LDForge result renderers turn normalized SELECT, ASK or RDF graph results into independent views. Choose a view through the icon tabs below the query editor. Only plugins supporting the current result appear. The download button always exports the complete result as CSV.
+LDForge result renderers turn normalized SELECT, ASK or RDF graph results into independent views. Choose a view through the icon tabs below the query editor. Only plugins supporting the current result appear. The export menu copies or downloads the complete result as CSV or Markdown.
 
 ## Geo
 
@@ -893,7 +893,7 @@ const countRenderer: ResultRendererPlugin = {
 };
 ```
 
-The built-in factories link to this guide on `https://ldforge.nl/plugins.html`. The hosted demo overrides those URLs with its local Plugins page, so links continue to work on your own domain or under a subdirectory. Hosts can replace `documentationUrl` by spreading an existing plugin object. Set `controls.rendererDocumentation: false` to hide the book icon; `controls.download: false` hides CSV export separately.
+The built-in factories link to this guide on `https://ldforge.nl/plugins.html`. The hosted demo overrides those URLs with its local Plugins page, so links continue to work on your own domain or under a subdirectory. Hosts can replace `documentationUrl` by spreading an existing plugin object. Set `controls.rendererDocumentation: false` to hide the book icon; `controls.download: false` hides the result export menu separately.
 
 ### Binding contracts for future plugins
 

@@ -3,10 +3,27 @@ import type { ResultRendererPlugin } from '@ldforge/core';
 import { json } from '@codemirror/lang-json';
 import {
   defaultHighlightStyle,
+  HighlightStyle,
   syntaxHighlighting,
 } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
+
+const jsonHighlightStyle = HighlightStyle.define(
+  defaultHighlightStyle.specs.map((spec) =>
+    typeof spec.color === 'string'
+      ? {
+          ...spec,
+          color:
+            'var(--ldforge-syntax-' +
+            spec.color.slice(1) +
+            ', ' +
+            spec.color +
+            ')',
+        }
+      : spec,
+  ),
+);
 
 export function createJsonRenderer(): ResultRendererPlugin {
   return {
@@ -62,7 +79,7 @@ export function createJsonRenderer(): ResultRendererPlugin {
           extensions: [
             json(),
             lineNumbers(),
-            syntaxHighlighting(defaultHighlightStyle),
+            syntaxHighlighting(jsonHighlightStyle),
             EditorState.readOnly.of(true),
             EditorView.editable.of(false),
             EditorView.contentAttributes.of({

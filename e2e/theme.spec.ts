@@ -163,3 +163,59 @@ test('default and blue themes cover settings, wizard and result controls indepen
   });
   await expect(action).toHaveCSS('background-color', 'rgb(7, 94, 85)');
 });
+
+test('follows the system scheme and remembers the demo override across pages', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: /^Color theme:/ });
+  const editor = page.locator('.ldforge').first();
+  const query = page.getByRole('textbox', { name: 'SPARQL query' });
+  await expect(toggle).toHaveAccessibleName(
+    'Color theme: System. Switch to Dark.',
+  );
+  await expect(page.locator('html')).toHaveCSS(
+    'background-color',
+    'rgb(16, 27, 24)',
+  );
+  await expect(editor).toHaveCSS('background-color', 'rgb(23, 35, 33)');
+  await expect(
+    query.locator('.cm-line span').filter({ hasText: /^SELECT$/ }),
+  ).toHaveCSS('color', 'rgb(216, 175, 255)');
+  await page.getByRole('button', { name: 'Run query' }).click();
+  await expect(page.getByRole('table')).toContainText('Amsterdam');
+
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName(
+    'Color theme: Dark. Switch to Light.',
+  );
+  await toggle.press('Enter');
+  await expect(editor).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.getByRole('table')).toContainText('Amsterdam');
+  await page.reload();
+  await expect(toggle).toHaveAccessibleName(
+    'Color theme: Light. Switch to System.',
+  );
+
+  await page
+    .getByRole('link', { name: 'Integration guide', exact: true })
+    .click();
+  await expect(toggle).toHaveAccessibleName(
+    'Color theme: Light. Switch to System.',
+  );
+  await toggle.click();
+  await toggle.click();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveCSS(
+    'background-color',
+    'rgb(16, 27, 24)',
+  );
+
+  await toggle.click();
+  await toggle.click();
+  await expect(page.locator('html')).toHaveCSS(
+    'background-color',
+    'rgb(244, 245, 239)',
+  );
+});
