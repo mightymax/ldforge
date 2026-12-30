@@ -1,13 +1,15 @@
 [
   {
     "changeset": "sparql-vocabulary-loader",
-    "title": "Load dataset vocabulary with SPARQL",
+    "title": "Dataset-aware SPARQL completion",
     "highlights": [
+      "Supply dataset properties, classes, entity counts and namespaces through sparql.vocabulary or editor.setVocabulary(). Suggestions rank terms by frequency, offer classes after a / rdf:type, and prioritize properties of explicitly known subject classes. Dataset namespaces appear first in the prefix picker. Related: #18.",
       "Call loadVocabularyFromSparql() with your own SELECT query and an endpoint or QueryExecutor, then pass the returned vocabulary to editor.setVocabulary(). Automatic service-description and well-known discovery are not performed. Related: #19.",
       "Try explicit live loading in the [vocabulary demo](https://ldforge.nl/vocabulary.html) with IISG and Limburgs Museum. A modal shows progress, supports cancellation and reports failures or a 60-second deadline.",
+      "Getting Started now includes a minimal integration example with HTTP query execution and a table renderer alongside the complete example. Both examples are typechecked.",
       "Full-data aggregation is not suitable for very large datasets because endpoint timeouts can prevent completion. Prefer precomputed or cached metadata for those datasets."
     ],
-    "migration": "This is an opt-in addition; existing host-supplied vocabularies keep working. Queries must return the documented kind/class/property/namespace bindings with optional entities counts and descriptions. Use AbortSignal to cancel or impose a deadline. See the [SPARQL vocabulary loader API](https://ldforge.nl/api.html?page=configuration#load-vocabulary-from-sparql). There is no default loader timeout or automatic retry."
+    "migration": "Existing integrations require no changes; these features are opt-in. Supply sparql.vocabulary at creation or call editor.setVocabulary(vocabulary) when dataset metadata arrives. Call editor.setVocabulary() to restore the configured sparql.predicates or built-in predicates. For dynamic loading, pass an explicit query and endpoint or QueryExecutor to loadVocabularyFromSparql(), then apply its result with editor.setVocabulary(). Queries must return the documented kind/class/property/namespace bindings with optional entities counts and descriptions. Use AbortSignal to cancel or impose a deadline. See the [SPARQL vocabulary loader API](https://ldforge.nl/api.html?page=configuration#load-vocabulary-from-sparql). There is no default loader timeout or automatic retry; prefer precomputed or cached metadata for very large datasets."
   },
   {
     "changeset": "dataset-vocabulary-completion",
