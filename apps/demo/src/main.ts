@@ -305,7 +305,7 @@ const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Demo mount point is missing.');
 app.innerHTML = `
   <header><a class="wordmark" href="./">LD<span>Forge</span><span class="badge">DEVELOPER PREVIEW</span></a><nav aria-label="Main navigation"><a href="./" aria-current="page">Demo</a><a href="./guide.html">Integration guide</a><a href="./api.html">API reference</a><a href="./plugins.html">Plugins</a></nav></header>
-  <section class="intro"><h1>A home for your <span>next SPARQL query.</span></h1><p>An embeddable editor. Your actions. Your result views. Built to fit the application you are building.</p></section>
+  <section class="intro"><h1>A home for your <span>next SPARQL query.</span></h1><p>An embeddable editor. Your actions. Your result views. Built to fit the application you are building.</p><p><a href="./vocabulary.html">Try dataset vocabulary completion</a></p></section>
 
   <div id="editor-layout"><div id="editor"></div><div id="separate-results" hidden></div></div>
   <p id="active-endpoint" class="active-endpoint" role="status"></p>

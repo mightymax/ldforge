@@ -9,6 +9,7 @@ export function createPrefixPicker(
   catalog: Readonly<Record<string, string>>,
   locale: () => Locale,
   onOpen: () => void,
+  datasetNamespaces: () => readonly string[] = () => [],
 ) {
   const doc = view.dom.ownerDocument;
   const group = doc.createElement('div');
@@ -61,9 +62,14 @@ export function createPrefixPicker(
 
   function render(): void {
     const query = search.value.trim().toLowerCase();
+    const preferred = new Set(datasetNamespaces());
     const entries = Object.entries(catalog).filter(([prefix, iri]) =>
       `${prefix} ${iri}`.toLowerCase().includes(query),
     );
+    if (preferred.size)
+      entries.sort(
+        (a, b) => Number(preferred.has(b[1])) - Number(preferred.has(a[1])),
+      );
     list.replaceChildren();
     for (const [prefix, iri] of entries.slice(0, 50)) {
       const item = doc.createElement('li');
@@ -143,5 +149,14 @@ export function createPrefixPicker(
     search.placeholder = translate(locale(), 'prefixSearchHint');
     if (!panel.hidden) render();
   }
-  return { group, panel, toggle, close, refreshLocale };
+  return {
+    group,
+    panel,
+    toggle,
+    close,
+    refreshLocale,
+    refresh: () => {
+      if (!panel.hidden) render();
+    },
+  };
 }

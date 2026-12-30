@@ -86,6 +86,10 @@ export function getSparqlContext(
   state: EditorState,
   position: number,
 ): SparqlCursorContext {
+  return analyzeSparqlCursor(state, position).context;
+}
+
+export function analyzeSparqlCursor(state: EditorState, position: number) {
   const tree = parseTree(state);
   const original = tree.resolveInner(position, -1);
   const originalChain = ancestors(original);
@@ -104,9 +108,8 @@ export function getSparqlContext(
   const marker = '<urn:ldforge:cursor>';
   const probe =
     state.sliceDoc(0, range.from) + marker + state.sliceDoc(range.to);
-  const node = SparqlLanguage.parser
-    .parse(probe)
-    .resolveInner(range.from + 2, 0);
+  const probeTree = SparqlLanguage.parser.parse(probe);
+  const node = probeTree.resolveInner(range.from + 2, 0);
   const chain = ancestors(node);
   const names = chain.map((node) => node.name);
   const triple = names.some((name) =>
@@ -139,11 +142,17 @@ export function getSparqlContext(
     }
   }
   return {
-    service: names.includes('ServiceGraphPattern'),
-    filter: names.includes('Filter'),
-    triple,
-    position: cursorPosition,
-    blocked,
+    tree: probeTree,
+    probe,
+    node,
+    range,
+    context: {
+      service: names.includes('ServiceGraphPattern'),
+      filter: names.includes('Filter'),
+      triple,
+      position: cursorPosition,
+      blocked,
+    } satisfies SparqlCursorContext,
   };
 }
 

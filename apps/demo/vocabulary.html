@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <title>LDForge · Dataset vocabulary completion</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="wordmark" href="./">LD<span>Forge</span></a>
+        <nav aria-label="Main navigation">
+          <a href="./">Demo</a>
+          <a href="./guide.html">Integration guide</a>
+          <a href="./api.html">API reference</a>
+        </nav>
+      </header>
+      <section class="intro">
+        <h1>Dataset vocabulary completion</h1>
+        <p>
+          Switch between local, illustrative VoID-style datasets without
+          recreating the editor. No SPARQL endpoint is contacted.
+        </p>
+      </section>
+      <p>
+        <label for="vocabulary">Dataset vocabulary</label>
+        <select id="vocabulary">
+          <option value="none">Built-in predicates</option>
+          <option value="museum">Museum objects (CIDOC CRM)</option>
+          <option value="people">People (Schema.org)</option>
+        </select>
+      </p>
+      <p>
+        <button id="class-example" type="button">
+          Class completion example
+        </button>
+        <button id="property-example" type="button">
+          Class-specific properties example
+        </button>
+      </p>
+      <p id="vocabulary-status" role="status"></p>
+      <div id="editor"></div>
+      <p>
+        Place the cursor after <code>a</code> or after a semicolon, then press
+        Ctrl+Space. The suggestions show usage counts. Open the Prefixes panel
+        to see the dataset namespaces first.
+      </p>
+      <p>
+        <a href="./api.html?page=configuration#dataset-vocabulary-void"
+          >Dataset vocabulary API reference</a
+        >
+        ·
+        <a href="https://github.com/mightymax/ldforge/issues/18">Issue #18</a>
+      </p>
+    </main>
+    <script type="module" src="/src/vocabulary.ts"></script>
+  </body>
+</html>

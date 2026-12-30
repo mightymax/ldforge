@@ -5,12 +5,43 @@ Build an embeddable SPARQL IDE with explicit configuration, live query tabs and 
 ## Install
 
 ```sh
-npm install @ldforge/core @ldforge/editor @ldforge/renderers @ldforge/prefixes @ldforge/charts
+npm install @ldforge/core @ldforge/editor @ldforge/renderers
 ```
 
 Use an ESM browser application with CSS imports, such as Vite. No UI framework is required. Repository development and release instructions are separate from consumer installation.
 
+## Minimal example
+
+Add `<div id="query-editor"></div>` to your page, then use this TypeScript module.
+Replace the endpoint with your own SPARQL endpoint. The editor includes a Run
+button by default; the table renderer displays SELECT results after you run a query.
+
+<!-- typecheck -->
+
+```ts
+import { createHttpExecutor } from '@ldforge/core';
+import { createEditor } from '@ldforge/editor';
+import { createTableRenderer } from '@ldforge/renderers';
+import '@ldforge/editor/styles.css';
+
+const container = document.querySelector<HTMLElement>('#query-editor');
+if (!container) throw new Error('Missing editor container');
+
+const editor = createEditor(container, {
+  executor: createHttpExecutor({
+    endpoint: 'https://your-endpoint.example/sparql',
+  }),
+  query: 'SELECT * WHERE { ?s ?p ?o } LIMIT 10',
+  renderers: [createTableRenderer()],
+});
+
+// Call editor.destroy() from your component's unmount/cleanup hook.
+```
+
 ## Complete example
+
+For the additional imports in this example, also install
+`@ldforge/prefixes` and `@ldforge/charts`.
 
 Add `<div id="query-editor"></div>` to your page. The following is a complete TypeScript module; replace the endpoint with your own.
 

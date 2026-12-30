@@ -3,6 +3,18 @@ export interface SparqlPredicate {
   readonly iri: string;
   readonly description?: string;
 }
+/** A dataset partition, as supplied by the host (for example from VoID). */
+export interface VocabularyProperty extends SparqlPredicate {
+  readonly entities?: number;
+}
+export interface VocabularyClass extends VocabularyProperty {
+  readonly properties?: readonly VocabularyProperty[];
+}
+export interface Vocabulary {
+  readonly properties: readonly VocabularyProperty[];
+  readonly classes: readonly VocabularyClass[];
+  readonly namespaces?: readonly string[];
+}
 export interface SparqlOptions {
   /** Add known missing PREFIX declarations while typing/pasting terms. Defaults to true. */
   readonly autoPrefixes?: boolean;
@@ -10,6 +22,8 @@ export interface SparqlOptions {
   readonly prefixes?: Readonly<Record<string, string>> | false;
   /** Host-owned vocabulary; omitted to use the small built-in RDF vocabulary. */
   readonly predicates?: readonly SparqlPredicate[];
+  /** Initial dataset vocabulary. Takes precedence over predicates until cleared. */
+  readonly vocabulary?: Vocabulary;
 }
 export const defaultPrefixes = prefixes;
 export const defaultPredicates: readonly SparqlPredicate[] = [

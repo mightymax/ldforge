@@ -10,9 +10,15 @@ try {
     new URL('../docs/api/overview.md', import.meta.url),
     'utf8',
   );
-  const match = source.match(/<!-- typecheck -->\s*```ts\n([\s\S]*?)```/);
-  if (!match?.[1]) throw new Error('Missing complete typed API example.');
-  writeFileSync(`${directory}/example.ts`, match[1]);
+  const examples = [
+    ...source.matchAll(/<!-- typecheck -->\s*```ts\n([\s\S]*?)```/g),
+  ];
+  if (!examples.length) throw new Error('Missing typed API examples.');
+  const files = examples.map((match, index) => {
+    const file = `${directory}/example-${index}.ts`;
+    writeFileSync(file, match[1]);
+    return file;
+  });
   execFileSync(
     process.execPath,
     [
@@ -31,12 +37,12 @@ try {
       'ES2022',
       '--lib',
       'ES2022,DOM,DOM.Iterable',
-      `${directory}/example.ts`,
+      ...files,
     ],
     { stdio: 'inherit' },
   );
   process.stdout.write(
-    'Complete API documentation example typechecks against built package declarations.\n',
+    `${files.length} API documentation examples typecheck against built package declarations.\n`,
   );
 } finally {
   rmSync(directory, { recursive: true, force: true });

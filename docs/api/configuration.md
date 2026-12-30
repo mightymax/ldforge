@@ -92,6 +92,7 @@ Ctrl/Cmd+Enter still runs a query when Run is hidden. A hidden control is not a 
 | -------------- | ------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `prefixes`     | `Readonly<Record<string, string>> \| false` | Compact catalog (32) | A map extends/overrides compact namespaces; import @ldforge/prefixes/extended and pass its map to opt in to 3,623 entries. `false` disables shorthand lookup and the catalog; explicit namespace methods still work. |
 | `autoPrefixes` | `boolean`                                   | `true`               | Adds known missing declarations while typing or pasting prefixed terms. Set `false` to disable automatic insertion.                                                                                                  |
+| `vocabulary`   | `Vocabulary`                                | None                 | Optional initial dataset vocabulary. Overrides predicate suggestions and adds classes, counts and class-specific properties. Replace or clear it at runtime with `editor.setVocabulary()`.                           |
 | `predicates`   | `readonly SparqlPredicate[]`                | Small RDF vocabulary | Replaces, rather than extends, built-in predicate suggestions. Each item has `iri` and optional `description`.                                                                                                       |
 
 Prefix names and absolute IRIs are validated at creation. Invalid configuration throws before mounting. `@ldforge/prefixes` is an editor dependency, so its catalog is available by default; there is no runtime check for a global JavaScript variable. Unknown or disabled shorthand names produce `EditorWarning`, code `unknown-prefix`, and no edit. Use an explicit namespace to bypass lookup.
@@ -107,6 +108,100 @@ const sparql = {
   ],
 };
 ```
+
+### Dataset vocabulary (VoID)
+
+The host may supply plain data directly from its dataset metadata. No RDF parsing,
+endpoint requests or VoID discovery are performed by the editor.
+
+This makes completion reflect the terms actually used by the selected dataset,
+rather than a complete ontology. Your application loads the metadata and converts
+VoID property partitions, class partitions and `void:vocabulary` namespaces into
+the `Vocabulary` object below. The counts are supplied by your application; the
+editor does not calculate them. This feature changes suggestions only: query
+execution still uses the configured `executor`, independently of the vocabulary.
+
+```ts
+import { createEditor, type Vocabulary } from '@ldforge/editor';
+import { prefixes } from '@ldforge/prefixes/extended';
+
+const editor = createEditor(container, { executor, sparql: { prefixes } });
+const crm = 'http://www.cidoc-crm.org/cidoc-crm/';
+const vocabulary: Vocabulary = {
+  properties: [
+    { iri: crm + 'P1_is_identified_by', entities: 900_000 },
+    { iri: crm + 'P43_has_dimension', entities: 90_000 },
+  ],
+  classes: [
+    {
+      iri: crm + 'E22_Human-Made_Object',
+      entities: 200_000,
+      properties: [{ iri: crm + 'P43_has_dimension', entities: 90_000 }],
+    },
+  ],
+  namespaces: [crm],
+};
+editor.setVocabulary(vocabulary); // e.g. after the host's metadata request
+// editor.setVocabulary(); // restore sparql.predicates or built-in predicates
+```
+
+If the metadata is already available, pass the same object at creation:
+
+```ts
+const editor = createEditor(container, {
+  executor,
+  sparql: { prefixes, vocabulary },
+});
+```
+
+To try completion, type `SELECT * WHERE { ?object a crm:` and press Ctrl+Space:
+the editor offers `crm:E22_Human-Made_Object`. After selecting it, type
+`; crm:` and press Ctrl+Space again. `crm:P43_has_dimension` comes first because
+it belongs to that class, even though `crm:P1_is_identified_by` has the higher
+dataset-wide count. Accepting a term adds a missing PREFIX declaration as part
+of the same undoable edit.
+
+Terms and catalog namespace matches are indexed when the vocabulary is set;
+each completion request uses that index and the current query's syntax tree.
+Namespace IRIs must match exactly: HTTP and HTTPS are distinct. If a catalog
+prefix names a different namespace, override it in `sparql.prefixes`, for example
+`{ ...prefixes, schema: 'https://schema.org/' }`.
+
+- `properties` and `classes` are readonly arrays of absolute IRIs with optional
+  non-negative finite `entities` counts and optional `description`. Each class may
+  have its own property partitions. Counts are ranked descending, missing counts last.
+- After `a` or `rdf:type` (including declared aliases and the full IRI), classes
+  are suggested instead of properties. For a known subject class, class
+  properties precede global properties, using the local counts. Several known
+  classes are combined by the highest local count. Duplicates are removed. A
+  property present only in a class partition is also suggested globally, without
+  assuming its local count is dataset-wide.
+- Class hints use explicit type triples in the same graph pattern; they do not
+  infer types across subqueries, alternative/nested graph patterns, paths, or
+  ontology hierarchies. Dataset vocabulary completion uses case-insensitive
+  substring filtering to preserve frequency order.
+- Known namespaces are prioritized in the Prefixes panel, using the configured
+  prefix catalog (opt in to the extended catalog for CRM). Existing declarations
+  and collision-safe prefix insertion still work. Terms outside known namespaces
+  are inserted as full IRIs; unknown namespace names are not invented.
+- Use `sparql.vocabulary` for data available at creation. A later
+  `setVocabulary(vocabulary)` replaces the entire dataset snapshot for all tabs
+  of this editor without changing query text or history. Invalid input throws
+  without replacing the current snapshot. An empty vocabulary is distinct from
+  clearing it with `setVocabulary()`. The host is responsible for matching
+  asynchronously fetched vocabulary to the current dataset or endpoint.
+- Low-level consumers can use `createSparqlCompletion(options)` and call
+  `source.setVocabulary(vocabulary)` on its callable result. Pass that source
+  to `sparqlSupport(options, locale, source)` to share the same index.
+
+When switching datasets, clear the old vocabulary with `editor.setVocabulary()`
+while loading the new metadata, then set the new snapshot. Ignore responses for
+datasets that are no longer selected, so a late response cannot restore stale
+suggestions. Passing `{ properties: [], classes: [] }` keeps an explicitly empty
+dataset vocabulary active; it does not restore the fallback predicates.
+
+Run `npm run dev` and open `/vocabulary.html` for a local interactive example
+with synthetic museum and people datasets.
 
 Typing `schema:name` automatically inserts `PREFIX schema: <https://schema.org/>` into the query prologue. Insertion starts at the first character after the colon, preserves the cursor, and undoes with that typing or paste operation. Existing declarations are never replaced. Comments, strings, full IRIs and unknown prefixes do not trigger insertion. The configured catalog controls which namespaces are known; `prefixes: false` also disables automatic insertion. Programmatic `setQuery()` calls and restored queries keep their exact text.
 

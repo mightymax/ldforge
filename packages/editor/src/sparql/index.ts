@@ -7,6 +7,7 @@ import { indentOnInput } from '@codemirror/language';
 import { sparql, SparqlLanguage } from 'codemirror-lang-sparql';
 import { sparqlIndentation } from './language.js';
 import { createSparqlCompletion } from './completion.js';
+import type { SparqlCompletionSource } from './completion.js';
 import { automaticPrefixes } from './automatic-prefixes.js';
 import { sparqlDiagnostics } from './diagnostics.js';
 import type { SparqlOptions } from './vocabulary.js';
@@ -19,16 +20,23 @@ export {
 } from './analysis.js';
 export type { SparqlCursorContext, SparqlPosition } from './analysis.js';
 export { createSparqlCompletion, addPrefix } from './completion.js';
+export type { SparqlCompletionSource } from './completion.js';
 export { sparqlDiagnostics } from './diagnostics.js';
 export { defaultPredicates, defaultPrefixes } from './vocabulary.js';
-export type { SparqlOptions, SparqlPredicate } from './vocabulary.js';
+export type {
+  SparqlOptions,
+  SparqlPredicate,
+  Vocabulary,
+  VocabularyClass,
+  VocabularyProperty,
+} from './vocabulary.js';
 
 /** Local Lezer parsing, completion and diagnostics; no server or worker is needed. */
 export function sparqlSupport(
   options: SparqlOptions = {},
   locale: () => Locale = () => 'en',
+  source: SparqlCompletionSource = createSparqlCompletion(options),
 ): Extension {
-  const source = createSparqlCompletion(options);
   return [
     sparql(),
     sparqlIndentation,

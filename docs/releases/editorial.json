@@ -1,5 +1,22 @@
 [
   {
+    "changeset": "dataset-vocabulary-completion",
+    "title": "Dataset-specific SPARQL completion",
+    "highlights": [
+      "Pass VoID-style dataset vocabulary to the editor initially or after mounting. Suggestions use entity counts, offer classes after rdf:type and favor the known subject class’s properties. The Prefixes panel prioritizes dataset namespaces. Related: #18.",
+      "No requests are made for vocabulary discovery. The host owns the data and may clear it to restore the existing predicate suggestions."
+    ],
+    "migration": "Existing integrations need no changes. Supply sparql.vocabulary at creation or call editor.setVocabulary(vocabulary) when dataset metadata arrives. Call editor.setVocabulary() when switching to a dataset without vocabulary; the configured sparql.predicates or built-in predicates return. See the [dataset vocabulary API](https://ldforge.nl/api.html?page=configuration#dataset-vocabulary-void)."
+  },
+  {
+    "changeset": "minimal-getting-started",
+    "title": "A minimal integration example",
+    "highlights": [
+      "Getting Started now includes a minimal editor with an HTTP executor and table renderer before the complete integration example. Both examples are typechecked."
+    ],
+    "migration": "No configuration changes are required."
+  },
+  {
     "changeset": "result-export-menu",
     "title": "Dark mode, result export and resource details",
     "highlights": [

@@ -61,7 +61,8 @@ import {
   defaultHighlightStyle,
   HighlightStyle,
 } from '@codemirror/language';
-import { sparqlSupport } from './sparql/index.js';
+import { sparqlSupport, createSparqlCompletion } from './sparql/index.js';
+import { closeCompletion } from '@codemirror/autocomplete';
 import { namespaceCatalog } from './sparql/vocabulary.js';
 import { createPrefixPicker } from './prefix-picker.js';
 import { resolveControls } from './controls.js';
@@ -77,7 +78,7 @@ export type {
   PrefixInput,
   EditorWarning,
 } from './tab-api.js';
-import type { SparqlOptions } from './sparql/index.js';
+import type { SparqlOptions, Vocabulary } from './sparql/index.js';
 export * from './sparql/index.js';
 const queryHighlightStyle = HighlightStyle.define(
   defaultHighlightStyle.specs.map((spec) =>
@@ -195,6 +196,8 @@ export interface EditorOptions {
   readonly onQueryChange?: (query: string) => void;
 }
 export interface ForgeEditor extends EditorContext {
+  /** Replace the editor-wide dataset vocabulary; omit it to restore the fallback. */
+  setVocabulary(vocabulary?: Vocabulary): void;
   /** Whether every PREFIX group in the active query is folded. False if none. */
   arePrefixesCollapsed(): boolean;
   /** Changes presentation only; never edits the query. */
@@ -316,6 +319,7 @@ export function createEditor(
   );
   const settings = new PluginRegistry(options.settings);
   const catalog = namespaceCatalog(options.sparql ?? {});
+  const completion = createSparqlCompletion(options.sparql);
   const settingsCleanups: (() => void)[] = [];
   const settingsViews: {
     plugin: SettingsPlugin;
@@ -584,7 +588,14 @@ export function createEditor(
     if (disposed) throw new Error('Editor has been destroyed.');
   }
   const prefixCollapseByTab = new Map<string, boolean>();
+  let refreshVocabularyPrefixes = () => {};
   const context: ForgeEditor = {
+    setVocabulary(vocabulary) {
+      assertAlive();
+      completion.setVocabulary(vocabulary);
+      closeCompletion(view);
+      refreshVocabularyPrefixes();
+    },
     setResultsContainer(target) {
       assertAlive();
       placeResults(target);
@@ -840,7 +851,7 @@ export function createEditor(
         lineNumbers(),
         prefixFolding(controls.prefixFolding),
         history(),
-        sparqlSupport(options.sparql, () => locale),
+        sparqlSupport(options.sparql, () => locale, completion),
         syntaxHighlighting(queryHighlightStyle),
         EditorView.lineWrapping,
         localeCompartment.of(editorLocale()),
@@ -1034,7 +1045,9 @@ export function createEditor(
     () => {
       closeToolPanels('prefixes');
     },
+    completion.getNamespaces,
   );
+  refreshVocabularyPrefixes = prefixPicker.refresh;
   prefixPicker.panel.id = `${editorHost.id}-prefixes`;
   prefixPicker.toggle.setAttribute('aria-controls', prefixPicker.panel.id);
   if (controls.format) tools.append(formatButton);

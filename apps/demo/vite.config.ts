@@ -10,6 +10,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         demo: fileURLToPath(new URL('./index.html', import.meta.url)),
+        vocabulary: fileURLToPath(
+          new URL('./vocabulary.html', import.meta.url),
+        ),
         guide: fileURLToPath(new URL('./guide.html', import.meta.url)),
         api: fileURLToPath(new URL('./api.html', import.meta.url)),
         plugins: fileURLToPath(new URL('./plugins.html', import.meta.url)),
