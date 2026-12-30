@@ -6,13 +6,13 @@ import process from 'node:process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const directory = mkdtempSync(`${root}.tmp-api-docs-`);
 try {
-  const source = readFileSync(
-    new URL('../docs/api/overview.md', import.meta.url),
-    'utf8',
-  );
-  const examples = [
-    ...source.matchAll(/<!-- typecheck -->\s*```ts\n([\s\S]*?)```/g),
-  ];
+  const examples = ['overview', 'configuration'].flatMap((page) => {
+    const source = readFileSync(
+      new URL(`../docs/api/${page}.md`, import.meta.url),
+      'utf8',
+    );
+    return [...source.matchAll(/<!-- typecheck -->\s*```ts\n([\s\S]*?)```/g)];
+  });
   if (!examples.length) throw new Error('Missing typed API examples.');
   const files = examples.map((match, index) => {
     const file = `${directory}/example-${index}.ts`;

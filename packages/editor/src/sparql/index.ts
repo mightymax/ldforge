@@ -23,6 +23,8 @@ export { createSparqlCompletion, addPrefix } from './completion.js';
 export type { SparqlCompletionSource } from './completion.js';
 export { sparqlDiagnostics } from './diagnostics.js';
 export { defaultPredicates, defaultPrefixes } from './vocabulary.js';
+export { loadVocabularyFromSparql } from './vocabulary-loader.js';
+export type { LoadVocabularyFromSparqlOptions } from './vocabulary-loader.js';
 export type {
   SparqlOptions,
   SparqlPredicate,

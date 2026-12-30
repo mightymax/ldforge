@@ -20,7 +20,9 @@
         <h1>Dataset vocabulary completion</h1>
         <p>
           Switch between local, illustrative VoID-style datasets without
-          recreating the editor. No SPARQL endpoint is contacted.
+          recreating the editor, or load a real vocabulary from a SPARQL
+          endpoint using the live examples below. Requests run only when you
+          choose a live example.
         </p>
       </section>
       <p>
@@ -39,6 +41,37 @@
           Class-specific properties example
         </button>
       </p>
+      <section class="vocabulary-live" aria-labelledby="live-heading">
+        <h2 id="live-heading">Load vocabulary from a live endpoint</h2>
+        <p>
+          These examples count properties, classes and properties per class in
+          the endpoint's default graph. Very large datasets can exceed endpoint
+          time limits, so this approach is not suitable for them. Use
+          precomputed vocabulary metadata for those datasets. The demo stops
+          waiting after 60 seconds; cancelling may not stop server-side
+          processing.
+        </p>
+        <div class="vocabulary-actions">
+          <button id="load-limburg" type="button">
+            Load Limburgs Museum (small dataset)
+          </button>
+          <button id="load-iisg" type="button">
+            Load IISG (large dataset)
+          </button>
+        </div>
+        <p>
+          Endpoints:
+          <a href="https://sparql.ldmax.nl/Q2798268">Limburgs Museum</a> ·
+          <a href="https://sparql.ldmax.nl/iisg">IISG</a>.
+          <a href="./api.html?page=configuration#load-vocabulary-from-sparql"
+            >Query and loader API</a
+          >
+        </p>
+        <details>
+          <summary>Show the vocabulary query</summary>
+          <pre><code id="vocabulary-query"></code></pre>
+        </details>
+      </section>
       <p id="vocabulary-status" role="status"></p>
       <div id="editor"></div>
       <p>
@@ -52,8 +85,21 @@
         >
         ·
         <a href="https://github.com/mightymax/ldforge/issues/18">Issue #18</a>
+        · <a href="https://github.com/mightymax/ldforge/issues/19">Issue #19</a>
       </p>
     </main>
+    <dialog
+      id="vocabulary-loading"
+      aria-labelledby="loading-title"
+      aria-describedby="loading-message"
+    >
+      <h2 id="loading-title">Loading vocabulary</h2>
+      <div id="loading-status" role="status" aria-busy="false">
+        <span class="vocabulary-spinner" aria-hidden="true"></span>
+        <p id="loading-message"></p>
+      </div>
+      <button id="cancel-loading" type="button" autofocus>Cancel</button>
+    </dialog>
     <script type="module" src="/src/vocabulary.ts"></script>
   </body>
 </html>

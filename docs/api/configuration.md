@@ -201,7 +201,126 @@ suggestions. Passing `{ properties: [], classes: [] }` keeps an explicitly empty
 dataset vocabulary active; it does not restore the fallback predicates.
 
 Run `npm run dev` and open `/vocabulary.html` for a local interactive example
-with synthetic museum and people datasets.
+with synthetic museum and people datasets, plus opt-in live loading from the
+Limburgs Museum and IISG endpoints.
+
+#### Load vocabulary from SPARQL
+
+`loadVocabularyFromSparql(options): Promise<Vocabulary>` runs a SELECT query
+chosen by your application and converts its result into a complete vocabulary
+snapshot. Import it from `@ldforge/editor`, then pass the result to
+`editor.setVocabulary()`. This is the explicit query-based alternative for
+[issue #19](https://github.com/mightymax/ldforge/issues/19); it does not request a
+service description or `/.well-known/void`.
+
+The following query inventories the endpoint's default graph. It counts unique
+subjects for each property, each explicitly stated class and each property within
+a class. It does not infer types. Add a `GRAPH <graph-iri> { ... }` around the
+UNION branches when targeting a particular named graph.
+
+<!-- typecheck -->
+
+```ts
+import { createHttpExecutor } from '@ldforge/core';
+import { createEditor, loadVocabularyFromSparql } from '@ldforge/editor';
+import '@ldforge/editor/styles.css';
+
+const endpoint = 'https://sparql.ldmax.nl/Q2798268';
+const query = `SELECT ?kind ?class ?property (COUNT(DISTINCT ?subject) AS ?entities)
+WHERE {
+  {
+    ?subject ?property ?value .
+    BIND("property" AS ?kind)
+  }
+  UNION
+  {
+    ?subject a ?class .
+    BIND("class" AS ?kind)
+  }
+  UNION
+  {
+    ?subject a ?class ; ?property ?value .
+    BIND("class-property" AS ?kind)
+  }
+}
+GROUP BY ?kind ?class ?property
+ORDER BY ?kind ?class DESC(?entities)`;
+
+const container = document.querySelector<HTMLElement>('#query-editor');
+if (!container) throw new Error('Missing editor container');
+const executor = createHttpExecutor({ endpoint });
+const editor = createEditor(container, { executor });
+
+try {
+  const vocabulary = await loadVocabularyFromSparql({
+    endpoint,
+    query,
+    signal: AbortSignal.timeout(60_000),
+  });
+  editor.setVocabulary(vocabulary);
+} catch (error) {
+  // Loading failure leaves the editor's existing vocabulary unchanged.
+  console.error('Could not load dataset vocabulary', error);
+}
+// Call editor.destroy() from your component's unmount/cleanup hook.
+```
+
+**This full-data aggregation is not suitable for very large datasets:** endpoint
+timeouts can prevent it from completing. IISG is the larger live demo and Limburgs
+Museum the smaller one; response times depend on the endpoint, its cache and its
+current workload. A successful demo run does not guarantee that the approach
+scales. A trailing `LIMIT` does not generally avoid the aggregation work. For large
+datasets, use precomputed VoID partitions, cached vocabulary snapshots, or a
+bounded metadata query instead of counting the whole dataset.
+
+The loader never selects an endpoint, rewrites queries, retries, samples data or
+loads on editor startup by itself. The application explicitly calls it. The
+loader has no default client timeout: pass an `AbortSignal` to impose a deadline
+or let the user cancel. The live demo uses a 60-second deadline. Client-side
+abort does not guarantee that an endpoint stops its server-side work. Browsers
+also require the endpoint to allow cross-origin requests (CORS).
+
+| Option                       | Type                         | Behavior                                                                                                                                             |
+| ---------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`                      | `string`                     | Required, non-empty SELECT query using the result contract below.                                                                                    |
+| `endpoint`                   | `string`                     | HTTP(S) endpoint; mutually exclusive with `executor`.                                                                                                |
+| `executor`                   | `QueryExecutor`              | Alternative transport, for example your editor's existing authenticated executor.                                                                    |
+| `signal`                     | `AbortSignal`                | Optional cancellation or deadline; forwarded to the executor. Aborted responses are not returned as a vocabulary.                                    |
+| `method`, `headers`, `fetch` | `HttpExecutorOptions` fields | Available with `endpoint`; reuse the core HTTP transport. The default method is POST. With `executor`, configure transport on that executor instead. |
+
+For example, reuse an existing transport with
+`await loadVocabularyFromSparql({ executor, query, signal })`. The loader makes one
+execution request and propagates transport errors. It requires a bindings result
+with a `kind` column, even when there are no rows. ASK and graph results are rejected.
+
+The query can read actual data, VoID statistics or another metadata model, as long
+as it returns these bindings:
+
+| Literal `?kind`    | Required IRI bindings | Destination              |
+| ------------------ | --------------------- | ------------------------ |
+| `"property"`       | `?property`           | `properties[]`           |
+| `"class"`          | `?class`              | `classes[]`              |
+| `"class-property"` | `?class`, `?property` | `classes[].properties[]` |
+| `"namespace"`      | `?namespace`          | `namespaces[]`           |
+
+Term rows may also provide a numeric literal `?entities` and a literal
+`?description`. Missing counts remain absent; zero is retained. Counts must be
+finite and non-negative. Unknown kinds, missing required IRIs and invalid counts
+reject the whole load with a row-specific error. Duplicate terms in the same
+partition retain the highest count (not the sum) and the first supplied
+description; class-local counts remain separate from global counts. Terms are
+ordered by descending count, missing counts last. A class-property row can create
+a class without a global count when there is no separate class row.
+
+An empty result returns an empty vocabulary, rather than restoring built-in
+predicates. The loader only returns namespaces explicitly supplied by namespace
+rows; it does not guess namespace boundaries. The full-data example query above
+does not supply those rows. The live demo separately matches loaded term IRIs to
+the configured prefix catalog to prioritize dataset namespaces.
+
+When switching datasets during a load, abort the previous request and check that
+the response still belongs to the selected dataset before calling
+`editor.setVocabulary()`. The loader does not change editor state itself.
 
 Typing `schema:name` automatically inserts `PREFIX schema: <https://schema.org/>` into the query prologue. Insertion starts at the first character after the colon, preserves the cursor, and undoes with that typing or paste operation. Existing declarations are never replaced. Comments, strings, full IRIs and unknown prefixes do not trigger insertion. The configured catalog controls which namespaces are known; `prefixes: false` also disables automatic insertion. Programmatic `setQuery()` calls and restored queries keep their exact text.
 
