@@ -4,7 +4,7 @@
     "title": "Load dataset vocabulary with SPARQL",
     "highlights": [
       "Call loadVocabularyFromSparql() with your own SELECT query and an endpoint or QueryExecutor, then pass the returned vocabulary to editor.setVocabulary(). Automatic service-description and well-known discovery are not performed. Related: #19.",
-      "Try explicit live loading in the vocabulary demo with IISG and Limburgs Museum. A modal shows progress, supports cancellation and reports failures or a 60-second deadline.",
+      "Try explicit live loading in the [vocabulary demo](https://ldforge.nl/vocabulary.html) with IISG and Limburgs Museum. A modal shows progress, supports cancellation and reports failures or a 60-second deadline.",
       "Full-data aggregation is not suitable for very large datasets because endpoint timeouts can prevent completion. Prefer precomputed or cached metadata for those datasets."
     ],
     "migration": "This is an opt-in addition; existing host-supplied vocabularies keep working. Queries must return the documented kind/class/property/namespace bindings with optional entities counts and descriptions. Use AbortSignal to cancel or impose a deadline. See the [SPARQL vocabulary loader API](https://ldforge.nl/api.html?page=configuration#load-vocabulary-from-sparql). There is no default loader timeout or automatic retry."
