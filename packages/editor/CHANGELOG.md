@@ -1,5 +1,16 @@
 # @ldforge/editor
 
+## 1.7.0
+
+### Minor Changes
+
+- f901e8f: Support host-supplied VoID-style dataset vocabulary with runtime replacement, frequency-ranked property and class completions, class-specific property suggestions, and dataset namespaces prioritized in the prefix picker. Retain the existing predicate configuration as the fallback and make no discovery requests. Related: #18.
+- 167b7c4: Add loadVocabularyFromSparql() to build a dataset vocabulary from an explicit host-supplied SELECT query, using an endpoint or an existing QueryExecutor. Support cancellation, validate result bindings, and document endpoint timeout limitations of full-data aggregation on very large datasets. Related: #19.
+
+### Patch Changes
+
+- f901e8f: Add a minimal Getting Started example with HTTP query execution and table results, alongside the complete integration example.
+
 ## 1.6.0
 
 ### Minor Changes

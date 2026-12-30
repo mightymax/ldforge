@@ -1,5 +1,18 @@
 # @ldforge/yasgui
 
+## 1.7.0
+
+### Minor Changes
+
+- Rebuild the standalone Yasgui browser bundle with @ldforge/editor@1.7.0.
+
+### Patch Changes
+
+- Updated dependencies [f901e8f]
+- Updated dependencies [f901e8f]
+- Updated dependencies [167b7c4]
+  - @ldforge/editor@1.7.0
+
 ## 1.6.0
 
 ### Minor Changes

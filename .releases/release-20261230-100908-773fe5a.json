@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "releaseTag": "release-20261230-100908-773fe5a",
+  "baseCommit": "773fe5a1743ac8a7a9d3bfbe0e16aaddda80212f",
+  "changesets": [
+    {
+      "releases": [{ "name": "@ldforge/editor", "type": "minor" }],
+      "summary": "Support host-supplied VoID-style dataset vocabulary with runtime replacement, frequency-ranked property and class completions, class-specific property suggestions, and dataset namespaces prioritized in the prefix picker. Retain the existing predicate configuration as the fallback and make no discovery requests. Related: #18.",
+      "id": "dataset-vocabulary-completion"
+    },
+    {
+      "releases": [{ "name": "@ldforge/editor", "type": "patch" }],
+      "summary": "Add a minimal Getting Started example with HTTP query execution and table results, alongside the complete integration example.",
+      "id": "minimal-getting-started"
+    },
+    {
+      "releases": [{ "name": "@ldforge/editor", "type": "minor" }],
+      "summary": "Add loadVocabularyFromSparql() to build a dataset vocabulary from an explicit host-supplied SELECT query, using an endpoint or an existing QueryExecutor. Support cancellation, validate result bindings, and document endpoint timeout limitations of full-data aggregation on very large datasets. Related: #19.",
+      "id": "sparql-vocabulary-loader"
+    },
+    {
+      "id": "ldforge-bundle-8019674f9b69",
+      "summary": "Rebuild the standalone Yasgui browser bundle with @ldforge/editor@1.7.0.",
+      "releases": [{ "name": "@ldforge/yasgui", "type": "minor" }]
+    }
+  ],
+  "releases": [
+    {
+      "name": "@ldforge/editor",
+      "type": "minor",
+      "oldVersion": "1.6.0",
+      "changesets": [
+        "dataset-vocabulary-completion",
+        "minimal-getting-started",
+        "sparql-vocabulary-loader"
+      ],
+      "newVersion": "1.7.0",
+      "reasons": [
+        "dataset-vocabulary-completion: Support host-supplied VoID-style dataset vocabulary with runtime replacement, frequency-ranked property and class completions, class-specific property suggestions, and dataset namespaces prioritized in the prefix picker. Retain the existing predicate configuration as the fallback and make no discovery requests. Related: #18.",
+        "minimal-getting-started: Add a minimal Getting Started example with HTTP query execution and table results, alongside the complete integration example.",
+        "sparql-vocabulary-loader: Add loadVocabularyFromSparql() to build a dataset vocabulary from an explicit host-supplied SELECT query, using an endpoint or an existing QueryExecutor. Support cancellation, validate result bindings, and document endpoint timeout limitations of full-data aggregation on very large datasets. Related: #19."
+      ]
+    },
+    {
+      "name": "@ldforge/yasgui",
+      "type": "minor",
+      "oldVersion": "1.6.0",
+      "changesets": ["ldforge-bundle-8019674f9b69"],
+      "newVersion": "1.7.0",
+      "reasons": [
+        "ldforge-bundle-8019674f9b69: Rebuild the standalone Yasgui browser bundle with @ldforge/editor@1.7.0.",
+        "Embedded bundle changes: @ldforge/editor"
+      ]
+    }
+  ],
+  "prerelease": false
+}
